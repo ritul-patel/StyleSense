@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Navbar from "@/app/components/Navbar";
 import posthog from "posthog-js";
+import { primaryColor, shortProductName } from "@/utils/shortProductName";
 import { OUTFITS } from "@/data/outfits";
 import { getProductsForOutfit } from "@/data/outfitProducts";
 import { useSavedOutfits } from "@/app/context/SavedOutfitsContext";
@@ -16,52 +17,19 @@ const CATEGORIES = ["All", "T-Shirts", "Polo", "Shirts", "Jeans", "Sneakers"];
 const BUDGETS = ["All", "₹0-999", "₹1000-1999", "₹2000+"];
 const BRANDS = ["All", "Myntra", "Snitch", "H&M", "US Polo Assn", "Roadster", "Flying Machine"];
 
-const ITEM_COMBOS = [
-  [
-    { name: "Beige Tee", dot: "bg-[#8b9a71]" },
-    { name: "Blue Jeans", dot: "bg-[#4a729e]" },
-    { name: "White Sneakers", dot: "bg-white border border-gray-300" },
-  ],
-  [
-    { name: "Black Polo", dot: "bg-[#1a1a1a]" },
-    { name: "Blue Jeans", dot: "bg-[#4a729e]" },
-    { name: "White Sneakers", dot: "bg-white border border-gray-300" },
-  ],
-  [
-    { name: "Brown Shirt", dot: "bg-[#5c4033]" },
-    { name: "White Jeans", dot: "bg-[#f5f5f5] border border-gray-200" },
-    { name: "White Sneakers", dot: "bg-white border border-gray-300" },
-  ],
-  [
-    { name: "White Tee", dot: "bg-white border border-gray-300" },
-    { name: "Black Jeans", dot: "bg-[#1a1a1a]" },
-    { name: "White Sneakers", dot: "bg-white border border-gray-300" },
-  ],
-  [
-    { name: "Navy Blue Polo", dot: "bg-[#1e2a4f]" },
-    { name: "Grey Jeans", dot: "bg-[#6b7280]" },
-    { name: "Black Sneakers", dot: "bg-[#1a1a1a]" },
-  ],
-  [
-    { name: "Brown Shirt", dot: "bg-[#8b6b5d]" },
-    { name: "Black Jeans", dot: "bg-[#1a1a1a]" },
-    { name: "White Sneakers", dot: "bg-white border border-gray-300" },
-  ],
-  [
-    { name: "Maroon Tee", dot: "bg-[#6e2b34]" },
-    { name: "Dark Blue Jeans", dot: "bg-[#2b4162]" },
-    { name: "White Sneakers", dot: "bg-white border border-gray-300" },
-  ],
-  [
-    { name: "Brown Polo", dot: "bg-[#6b5035]" },
-    { name: "Blue Jeans", dot: "bg-[#4a729e]" },
-    { name: "White Sneakers", dot: "bg-white border border-gray-300" },
-  ]
-];
+const SWATCHES: Record<string, string> = {
+  charcoal: "#36454f", mustard: "#e1ad01", rust: "#b7410e", peach: "#ffdab9",
+  "navy blue": "navy", "olive green": "olive", "pale blue": "#afdaef", "light blue": "lightblue",
+};
 
 const LOOKS = OUTFITS.map((outfit, index) => {
   const { top, bottom, shoes } = getProductsForOutfit(outfit.outfit_id);
-  const products = [...top, ...bottom, ...shoes];
+  // Detail pages show one piece per slot. Alternatives are not part of the total.
+  const products = [top[0], bottom[0], shoes[0]].filter(Boolean);
+  const items = products.map(product => {
+    const color = primaryColor(product.color).toLowerCase();
+    return { name: shortProductName(product), dot: SWATCHES[color] || color || "transparent" };
+  });
   
   const price = products.reduce((sum, p) => sum + p.price, 0);
   const brands = products.map(p => p.brand).filter(Boolean);
@@ -84,11 +52,11 @@ const LOOKS = OUTFITS.map((outfit, index) => {
     image: outfit.imageUrl || "",
     title: `Look ${String(index + 1).padStart(2, "0")}`,
     subtitle: "Urban everyday outfit.",
-    items: ITEM_COMBOS[index % ITEM_COMBOS.length],
+    items,
     price,
     brands,
     categories: Array.from(categories),
-    searchTerms: productNames.toLowerCase(),
+    searchTerms: [productNames, ...items.map(item => item.name)].join(" ").toLowerCase(),
   };
 }).filter(look => look.image); // Only show looks with a valid image
 
@@ -323,14 +291,16 @@ export default function DiscoverPage() {
                   <div className="flex flex-col gap-2.5 mb-6">
                     {look.items.map((item, i) => (
                       <div key={i} className="flex items-center gap-3">
-                        <div className={`w-2.5 h-2.5 rounded-sm ${item.dot}`}></div>
+                        <div className="w-2.5 h-2.5 rounded-sm border border-black/10" style={{ backgroundColor: item.dot }} />
                         <span className="text-xs font-bold text-gray-700">{item.name}</span>
                       </div>
                     ))}
                   </div>
                   
                   <div className="flex items-center gap-3 mt-auto">
-                    <button 
+                    <button
+                      aria-label={isSaved(look.id) ? "Remove saved outfit" : "Save outfit"}
+                      aria-pressed={isSaved(look.id)}
                       onClick={(e) => {
                         e.preventDefault();
                         if (isSaved(look.id)) removeOutfit(look.id);
