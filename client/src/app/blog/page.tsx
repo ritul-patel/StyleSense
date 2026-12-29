@@ -6,6 +6,7 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { notFound } from "next/navigation";
 import { publicMetadata } from "../seo";
 import { getCategories, getPosts } from "./data";
+import Unavailable from "./Unavailable";
 import BlogSearch from "./BlogSearch";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -39,10 +40,12 @@ export async function generateMetadata({ searchParams }: Props) {
 export default async function BlogPage({ searchParams }: Props) {
   const { page, filters } = parseQuery(await searchParams);
   const activeCategory = filters.category;
-  const [{ posts, total }, categories] = await Promise.all([
+  const [listing, categories = []] = await Promise.all([
     getPosts(page, 9, filters),
-    getCategories().catch(() => []),
+    getCategories(),
   ]);
+  if (!listing) return <Unavailable />;
+  const { posts, total } = listing;
   if (page > 1 && !posts.length) notFound();
 
   const formatDate = (d: string) => {
@@ -79,7 +82,7 @@ export default async function BlogPage({ searchParams }: Props) {
             {categories.filter(c => c.post_count > 0).map((cat) => (
               <Link
                 key={cat.id}
-                href={"/blog?category=" + encodeURIComponent(cat.slug)}
+                prefetch={false} href={"/blog?category=" + encodeURIComponent(cat.slug)}
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${activeCategory === cat.slug ? "bg-[#1b1c1b] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
               >
                 {cat.name}

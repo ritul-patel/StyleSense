@@ -6,6 +6,7 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { publicMetadata, site } from "../../seo";
 import { getArticle, type Article } from "../data";
 import { renderArticle } from "./renderArticle";
+import Unavailable from "../Unavailable";
 import ShareButton from "./ShareButton";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -20,6 +21,7 @@ function details(post: Article) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getArticle((await params).slug);
+  if (!post) return { title: "Guide temporarily unavailable" };
   const { path, description, image } = details(post);
   const metadata = publicMetadata(path, post.meta_title?.trim() || post.title, description, image);
   return {
@@ -35,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const post = await getArticle((await params).slug);
+  if (!post) return <Unavailable />;
   const { path, description, image } = details(post);
   const { renderedHtml, toc } = renderArticle(post);
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-IN", { month: "long", day: "numeric", year: "numeric" });
