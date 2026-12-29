@@ -38,8 +38,6 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Cache build artifacts
-  cacheMaxMemorySize: 128,
   // Headers for static assets
   async headers() {
     return [
@@ -58,18 +56,16 @@ const nextConfig: NextConfig = {
 // Only wrap with Sentry in production builds - it significantly slows dev compilation
 const isDev = process.env.NODE_ENV === "development";
 
-let exportedConfig: NextConfig = nextConfig;
-
-if (!isDev) {
-  const { withSentryConfig } = require("@sentry/nextjs");
-  exportedConfig = withSentryConfig(nextConfig, {
+export default async function config(): Promise<NextConfig> {
+  if (isDev) return nextConfig;
+  const { withSentryConfig } = await import("@sentry/nextjs");
+  return withSentryConfig(nextConfig, {
     org: "stylesense-42",
     project: "javascript-nextjs",
     silent: true,
 
     // Source maps
     widenClientFileUpload: true,
-    hideSourceMaps: true,
 
     // Tunnel to bypass ad blockers
     tunnelRoute: "/monitoring",
@@ -79,5 +75,3 @@ if (!isDev) {
     disableLogger: true,
   });
 }
-
-export default exportedConfig;

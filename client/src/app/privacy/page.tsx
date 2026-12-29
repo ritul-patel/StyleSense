@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import Image from "next/image";
+import { publicMetadata } from "../seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How StyleSense collects, uses, and protects your personal data.",
-  alternates: { canonical: "https://stylesense.co.in/privacy" },
-  openGraph: { title: "Privacy Policy | StyleSense", description: "How StyleSense collects, uses, and protects your personal data.", url: "https://stylesense.co.in/privacy" },
-};
+export const metadata = publicMetadata(
+  "/privacy",
+  "Privacy Policy",
+  "How StyleSense collects, uses, and protects your personal data.",
+);
 
 export default function PrivacyPage() {
   return (
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <nav className="fixed top-0 w-full z-50 bg-[#fcf9f8]/80 backdrop-blur-xl border-b border-black/5">
         <div className="flex justify-between items-center px-6 md:px-[6%] py-4 max-w-[1440px] mx-auto">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
+            <Image width={32} height={32} src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
             <span className="text-xl font-bold tracking-tight text-[#1b1c1b]" style={{ fontFamily: "Manrope, sans-serif" }}>StyleSense</span>
           </Link>
           <div className="hidden md:flex items-center gap-6 text-sm text-[#747686]">

@@ -1,34 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Providers from "./providers";
 import LazyFeedbackWidget from "./components/LazyFeedbackWidget";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
-// Self-hosted fonts via next/font - eliminates render-blocking external requests
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Bundled with the app so builds and first renders never depend on Google Fonts.
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
-  preload: true,
 });
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["500", "700", "800"],
+const manrope = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
   variable: "--font-manrope",
   display: "swap",
-  preload: true,
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "700"],
+const spaceGrotesk = localFont({
+  src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
+  weight: "300 700",
   variable: "--font-space-grotesk",
   display: "swap",
-  preload: false, // Used sparingly for labels - no need to preload
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -41,28 +39,8 @@ export const metadata: Metadata = {
   keywords: ["AI personal stylist", "skin tone analysis", "outfit recommendations", "color analysis", "seasonal color analysis", "wardrobe assistant"],
   authors: [{ name: "Ritul Patel" }],
   creator: "StyleSense",
-  openGraph: {
-    title: "StyleSense | AI Personal Stylist & Color Analysis",
-    description: "AI personal stylist that analyzes your skin tone, recommends colors, outfits, and clothing that suit you.",
-    url: "https://stylesense.co.in",
-    siteName: "StyleSense",
-    type: "website",
-    locale: "en_IN",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "StyleSense" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "StyleSense | AI Personal Stylist & Color Analysis",
-    description: "AI personal stylist that analyzes your skin tone, recommends colors, outfits, and clothing that suit you.",
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: "https://stylesense.co.in",
-  },
+  // Only public pages explicitly opt into indexing and provide their own canonical.
+  robots: { index: false, follow: false },
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },

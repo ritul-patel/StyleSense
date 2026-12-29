@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import Image from "next/image";
+import { publicMetadata } from "../seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description: "Terms of use for the StyleSense AI personal styling platform.",
-  alternates: { canonical: "https://stylesense.co.in/terms" },
-  openGraph: { title: "Terms & Conditions | StyleSense", description: "Terms of use for the StyleSense platform.", url: "https://stylesense.co.in/terms" },
-};
+export const metadata = publicMetadata(
+  "/terms",
+  "Terms & Conditions",
+  "Terms of use for the StyleSense AI personal styling platform.",
+);
 
 export default function TermsPage() {
   return (
@@ -14,7 +14,7 @@ export default function TermsPage() {
       <nav className="fixed top-0 w-full z-50 bg-[#fcf9f8]/80 backdrop-blur-xl border-b border-black/5">
         <div className="flex justify-between items-center px-6 md:px-[6%] py-4 max-w-[1440px] mx-auto">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
+            <Image width={32} height={32} src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
             <span className="text-xl font-bold tracking-tight text-[#1b1c1b]" style={{ fontFamily: "Manrope, sans-serif" }}>StyleSense</span>
           </Link>
           <div className="hidden md:flex items-center gap-6 text-sm text-[#747686]">
@@ -85,7 +85,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-bold text-[#1b1c1b] mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Limitation of Liability</h2>
-            <p>StyleSense is provided "as is" without warranties of any kind. We do not guarantee the accuracy of AI analysis results, product availability, or uninterrupted service. To the maximum extent permitted by law, StyleSense and its operator are not liable for any indirect, incidental, or consequential damages arising from use of the service.</p>
+            <p>StyleSense is provided &quot;as is&quot; without warranties of any kind. We do not guarantee the accuracy of AI analysis results, product availability, or uninterrupted service. To the maximum extent permitted by law, StyleSense and its operator are not liable for any indirect, incidental, or consequential damages arising from use of the service.</p>
           </section>
 
           <section>

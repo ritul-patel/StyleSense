@@ -4,12 +4,12 @@ import { Link as ScrollLink, Element, Events, scrollSpy } from "react-scroll";
 import NextLink from "next/link";
 import { useEffect, useState } from "react";
 import HeroScannerCard from "./HeroScannerCard";
-import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from "@/components/motion";import { AppIcon } from "@/components/ui/AppIcon";
+import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from "@/components/motion";
+import Image from "next/image";import { AppIcon } from "@/components/ui/AppIcon";
 
 
 const NAV_OFFSET = -80; // offset for fixed navbar height
 const SCROLL_DURATION = 800;
-const SCROLL_EASING = "easeInOutQuart";
 
 const NAV_ITEMS = [
   { to: "features", label: "Features" },
@@ -48,7 +48,7 @@ export default function HomePageClient() {
             offset={NAV_OFFSET}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <img src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
+            <Image width={32} height={32} src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
             <span className="text-xl font-bold tracking-tight text-[#1b1c1b]" style={{ fontFamily: "Manrope, sans-serif" }}>StyleSense</span>
           </ScrollLink>
 
@@ -67,6 +67,7 @@ export default function HomePageClient() {
                 {item.label}
               </ScrollLink>
             ))}
+            <NextLink href="/blog" className="text-sm font-medium hover:text-[#002b92]">Style Guides</NextLink>
             <NextLink href="/analysis" className="text-[#1b1c1b]/70 font-medium hover:text-[#002b92] transition-colors text-sm">
               Login
             </NextLink>
@@ -97,10 +98,10 @@ export default function HomePageClient() {
                   AI Personal Stylist
                 </div>
                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter leading-[1.05] mb-4" style={{ fontFamily: "Manrope, sans-serif" }}>
-                  Know your colors. Dress with confidence.
+                  Find your best colors with free AI color analysis.
                 </h1>
                 <p className="text-[#5a6060] text-lg md:text-xl leading-relaxed max-w-xl mb-8">
-                  Upload one photo and discover the colors, outfits, and clothing recommendations that suit you best.
+                  Upload a selfie to discover your skin undertone, seasonal color palette and outfits that match.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <NextLink
@@ -118,7 +119,7 @@ export default function HomePageClient() {
                     Explore Recommendations
                   </NextLink>
                 </div>
-                <p className="text-sm text-[#5a6060]/70 mt-4">Free during beta. No credit card required.</p>
+                <p className="text-sm text-[#5a6060]/70 mt-4">Free during beta. Sign in to analyze your photo. No credit card required.</p>
               </div>
 
               {/* Hero Preview: Live Scanner Card */}
@@ -242,7 +243,7 @@ export default function HomePageClient() {
                   { q: "What kind of photo works best?", a: "A clear, front-facing portrait with even lighting. Avoid sunglasses, heavy makeup, or strong shadows. Your face should fill most of the frame." },
                   { q: "How long does it take?", a: "About 10 seconds from upload to results." },
                   { q: "Does it work on mobile?", a: "Yes. Works on any modern browser across phone, tablet, and desktop." },
-                  { q: "Do I need an account?", a: "Not for a quick analysis. But an account lets you save results, build a wardrobe, and access your history." },
+                  { q: "Do I need an account?", a: "Yes. Sign in to run your photo analysis, save results and build your wardrobe." },
                   { q: "Can I delete my data?", a: "Yes. Delete your account and all associated data from Settings at any time." },
                 ].map((item) => (
                   <details key={item.q} className="bg-white rounded-2xl border border-black/5 p-6 group">
@@ -281,6 +282,21 @@ export default function HomePageClient() {
           </ScrollReveal>
         </section>
 
+        <section className="max-w-[1200px] mx-auto px-6 py-16" aria-labelledby="guides">
+          <h2 id="guides" className="text-3xl font-bold tracking-tight">Explore our color guides</h2>
+          <div className="grid gap-4 md:grid-cols-3 mt-6">
+            {[
+              ["warm-cool-neutral-undertone-explained", "Warm, cool or neutral? Understand your undertone"],
+              ["clothes-that-match-skin-tone", "How to match clothes to your skin tone"],
+              ["seasonal-color-analysis", "Find your color season"],
+            ].map(([slug, label]) => (
+              <NextLink key={slug} href={'/blog/' + slug} prefetch={false}
+                className="rounded-2xl p-6 bg-white border border-black/5 text-[#002b92] font-semibold hover:underline">
+                {label}
+              </NextLink>
+            ))}
+          </div>
+        </section>
       </main>
 
       {/* ── Footer ── */}
@@ -288,7 +304,7 @@ export default function HomePageClient() {
         <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
           <div>
             <NextLink href="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="StyleSense" className="w-6 h-6 object-contain" />
+              <Image width={32} height={32} src="/logo.png" alt="StyleSense" className="w-6 h-6 object-contain" />
               <span className="text-lg font-bold tracking-tight text-[#1b1c1b]" style={{ fontFamily: "Manrope, sans-serif" }}>StyleSense</span>
             </NextLink>
             <p className="text-sm text-[#747686] mt-1">Your AI personal stylist</p>
@@ -297,6 +313,7 @@ export default function HomePageClient() {
             <NextLink href="/discover" className="hover:text-[#002b92] transition-colors">Discover</NextLink>
             <NextLink href="/analysis" className="hover:text-[#002b92] transition-colors">Analysis</NextLink>
             <ScrollLink to="faq" smooth duration={SCROLL_DURATION} offset={NAV_OFFSET} className="hover:text-[#002b92] transition-colors cursor-pointer">FAQ</ScrollLink>
+            <NextLink href="/blog" className="hover:text-[#002b92] transition-colors">Style Guides</NextLink>
             <NextLink href="/about" className="hover:text-[#002b92] transition-colors">About</NextLink>
             <NextLink href="/privacy" className="hover:text-[#002b92] transition-colors">Privacy Policy</NextLink>
             <NextLink href="/terms" className="hover:text-[#002b92] transition-colors">Terms</NextLink>
