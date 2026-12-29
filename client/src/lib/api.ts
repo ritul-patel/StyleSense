@@ -61,6 +61,10 @@ export async function getAuthHeaders(input?: HeadersInit): Promise<Headers> {
 // Automatically attaches the auth header and resolves relative paths.
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = await getAuthHeaders(init.headers);
+  // The API uses bearer tokens. Never forward preview cookies to the backend.
+  if (process.env.NEXT_PUBLIC_PREVIEW_PROXY === "1" && path.startsWith("/api/v1/")) {
+    return fetch(path, { ...init, headers, credentials: "omit" });
+  }
   const target = /^https?:\/\//i.test(path) ? path : `${API_BASE_URL}${path}`;
   return fetch(target, { ...init, headers });
 }

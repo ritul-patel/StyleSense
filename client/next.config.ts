@@ -1,7 +1,19 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+import { API_BASE_URL } from "./src/lib/api-base";
+
+// Preview URLs change with every deployment. Keep production's CORS allowlist intact.
+const preview = process.env.VERCEL_ENV === "preview";
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_PREVIEW_PROXY: preview ? "1" : "0" },
+  async rewrites() {
+    if (!preview) return [];
+    return [{
+      source: "/api/v1/:path*",
+      destination: API_BASE_URL + "/api/v1/:path*",
+    }];
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },
