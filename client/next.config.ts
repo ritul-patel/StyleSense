@@ -9,7 +9,20 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_PREVIEW_PROXY: preview ? "1" : "0" },
   async rewrites() {
     if (!preview) return [];
-    return [{
+    // Keep the branch backend isolated from color analysis and the rest of the API.
+    const faceOrigin = process.env.FACE_ANALYSIS_PREVIEW_API_URL?.trim();
+    const routes = [];
+    if (faceOrigin) {
+      // Bearer tokens are forwarded, so accept only a configured Render HTTPS origin.
+      if (!/^https:\/\/[a-z0-9-]+\.onrender\.com\/?$/.test(faceOrigin)) {
+        throw new Error("FACE_ANALYSIS_PREVIEW_API_URL must be a Render HTTPS origin");
+      }
+      routes.push({
+        source: "/api/v1/face-analysis/:path*",
+        destination: new URL(faceOrigin).origin + "/api/v1/face-analysis/:path*",
+      });
+    }
+    return [...routes, {
       source: "/api/v1/:path*",
       destination: API_BASE_URL + "/api/v1/:path*",
     }];

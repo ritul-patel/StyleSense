@@ -24,6 +24,10 @@ Apply [the schema](../server/sql/face_analyses_schema.sql) to the target databas
 - GET /api/v1/face-analysis/history lists the user's saved summaries. GET /api/v1/face-analysis/:id returns one profile for that account.
 - Clearing analysis history or deleting the account removes saved summaries.
 
+## Branch previews
+
+When the production API lacks the feature routes, deploy the same commit to an isolated Render web service. Set **FACE_ANALYSIS_PREVIEW_API_URL** in Vercel for that preview branch only, using the verified Render HTTPS origin without a path. Redeploy the preview after setting it. This destination receives account bearer tokens, so verify that the service belongs to StyleSense. Other routes keep the existing API origin. Production ignores the override.
+
 ## Verification
 
 From client with Node 24, run **node --test tests/face-analysis.test.mjs**. From server, run **npm test -- --runInBand src/routes/face-analysis**.
