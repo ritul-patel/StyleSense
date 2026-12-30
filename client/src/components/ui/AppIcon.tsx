@@ -17,7 +17,7 @@ import {
   Image as ImageIcon, Compass, Search, SearchX, Star, History, Settings,
   ChevronDown, Plus, PlusCircle, RefreshCw, Upload, Download, Eye,
   EyeOff, Users, Package, ShieldCheck, Mail, Inbox, Palette, Shirt,
-  Loader2, Check, ImagePlus, ExternalLink,
+  Loader2, Check, ImagePlus, ExternalLink, ScanFace,
 } from "lucide-react";
 
 // Complete mapping: Material Symbol name → Lucide component
@@ -55,6 +55,7 @@ const ICON_MAP: Record<string, React.ComponentType<any>> = {
   palette: Palette,
   checkroom: Shirt,
   face: Users, // Closest match for face detection context
+  scan_face: ScanFace, // Face Analysis feature icon
   science: Sparkles,
   visibility: Eye,
 

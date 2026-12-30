@@ -1,0 +1,24 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import RequireAuth from "@/app/components/RequireAuth";
+import { useAuth } from "@/lib/auth-context";
+import { FaceSession, type FaceState } from "@/lib/face-analysis/session";
+
+function ReportSession({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<FaceState>({});
+  return (
+    <FaceSession.Provider value={{ state, setState }}>
+      <div className="ph-no-capture ph-mask" data-sentry-block="true">{children}</div>
+    </FaceSession.Provider>
+  );
+}
+
+export default function FaceLayout({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return (
+    <RequireAuth>
+      <ReportSession key={user?.id}>{children}</ReportSession>
+    </RequireAuth>
+  );
+}
