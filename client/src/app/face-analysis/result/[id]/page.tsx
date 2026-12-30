@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -22,31 +22,24 @@ export default function FaceAnalysisHistoricalResultPage() {
   const id = params.id;
   const [state, setState] = useState<PageState>({ status: "loading" });
 
-  const loadAnalysis = useCallback(async () => {
-    if (!id) {
-      setState({ status: "not_found" });
-      return;
-    }
-
-    setState({ status: "loading" });
-
-    try {
-      const response = await fetchFaceAnalysisById(id);
-      setState({ status: "success", data: response.data });
-    } catch (err) {
-      if (err instanceof FaceAnalysisApiError && err.status === 404) {
-        setState({ status: "not_found" });
-      } else {
-        const message =
-          err instanceof Error ? err.message : "An unexpected error occurred.";
-        setState({ status: "error", message });
-      }
-    }
-  }, [id]);
-
+  const [attempt, retry] = useState(0);
   useEffect(() => {
-    loadAnalysis();
-  }, [loadAnalysis]);
+    let active = true;
+    fetchFaceAnalysisById(id).then(
+      response => {
+        if (active) setState({ status: "success", data: response.data });
+      },
+      err => {
+        if (!active) return;
+        if (err instanceof FaceAnalysisApiError && err.status === 404) {
+          setState({ status: "not_found" });
+        } else {
+          setState({ status: "error", message: "Unable to load this summary. Please try again." });
+        }
+      }
+    );
+    return () => { active = false; };
+  }, [id, attempt]);
 
   return (
     <div className="bg-[#fcf9f8] text-[#1b1c1b] min-h-screen flex flex-col items-center antialiased">
@@ -105,7 +98,7 @@ export default function FaceAnalysisHistoricalResultPage() {
               {state.message}
             </Typography>
             <button
-              onClick={loadAnalysis}
+              onClick={() => { setState({ status: "loading" }); retry(n => n + 1); }}
               className="inline-flex items-center px-6 py-3 rounded-full bg-violet-600 text-white font-medium hover:bg-violet-700 transition-colors"
             >
               Retry
@@ -127,7 +120,7 @@ export default function FaceAnalysisHistoricalResultPage() {
                 YOUR RESULTS
               </Typography>
               <Typography variant="h1" className="text-[#1b1c1b]">
-                Face Analysis Report
+                Saved style summary
               </Typography>
             </div>
 

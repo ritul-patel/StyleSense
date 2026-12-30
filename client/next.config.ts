@@ -54,6 +54,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/mediapipe/worker.js",
+        headers: [{
+          key: "Content-Security-Policy",
+          value: "default-src 'none'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'",
+        }],
+      },
+      {
         source: "/logo.png",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },

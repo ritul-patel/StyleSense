@@ -70,7 +70,7 @@ export default function FaceAnalysisHistoryPage() {
                 Analysis History
               </Typography>
               <Typography variant="body" muted className="max-w-md mx-auto">
-                View your past face analyses and track changes over time.
+                Revisit the style summaries you chose to save.
               </Typography>
             </motion.div>
 
@@ -142,10 +142,10 @@ export default function FaceAnalysisHistoryPage() {
                   </svg>
                 </div>
                 <Typography variant="body" className="text-gray-600 mb-1">
-                  No analyses yet
+                  No saved summaries yet
                 </Typography>
                 <Typography variant="body-sm" muted className="mb-6">
-                  Upload a photo to get your first face analysis.
+                  Analyze a photo, then choose Save summary to see it here.
                 </Typography>
                 <a
                   href="/face-analysis"
@@ -169,7 +169,6 @@ export default function FaceAnalysisHistoryPage() {
                     key={item.id}
                     id={item.id}
                     face_shape={item.face_shape}
-                    overall_score={item.overall_score}
                     created_at={item.created_at}
                   />
                 ))}

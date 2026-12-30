@@ -9,7 +9,13 @@ function ReportSession({ children }: { children: ReactNode }) {
   const [state, setState] = useState<FaceState>({});
   return (
     <FaceSession.Provider value={{ state, setState }}>
-      <div className="ph-no-capture ph-mask" data-sentry-block="true">{children}</div>
+      <div
+        className="ph-no-capture ph-mask ph-block sentry-block"
+        data-ph-block="true"
+        data-sentry-block="true"
+      >
+        {children}
+      </div>
     </FaceSession.Provider>
   );
 }

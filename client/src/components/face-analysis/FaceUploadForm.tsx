@@ -20,16 +20,12 @@ type ValidationError = {
 const PHOTO_REQUIREMENTS = [
   { text: "Front-facing photo", icon: Camera },
   { text: "Good, even lighting", icon: Check },
-  { text: "Hair clearly visible", icon: Check },
+  { text: "Forehead and chin visible", icon: Check },
   { text: "No sunglasses or hats", icon: Check },
-  { text: "Minimum 500×500 pixels", icon: Check },
+  { text: "Relaxed expression", icon: Check },
 ];
 
-interface FaceUploadFormProps {
-  error?: string | null;
-}
-
-export default function FaceUploadForm({ error }: FaceUploadFormProps) {
+export default function FaceUploadForm() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -38,17 +34,17 @@ export default function FaceUploadForm({ error }: FaceUploadFormProps) {
   const [dragActive, setDragActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<ValidationError | null>(null);
-  const [externalError, setExternalError] = useState<string | null>(error ?? null);
-
   useEffect(() => {
-    if (error) setExternalError(error);
-  }, [error]);
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   const validateFile = useCallback((f: File): ValidationError | null => {
     if (!ACCEPTED_MIME_TYPES.includes(f.type)) {
       return {
         type: "mime",
-        message: "Invalid file format. Please upload a JPEG, PNG, or WebP image.",
+        message: "Invalid file format. Please choose a JPEG, PNG, or WebP image.",
       };
     }
     if (f.size > MAX_FILE_SIZE_BYTES) {
@@ -64,20 +60,15 @@ export default function FaceUploadForm({ error }: FaceUploadFormProps) {
     (selected: File) => {
       const err = validateFile(selected);
       if (err) {
+        setFile(null);
+        setPreview(null);
         setValidationError(err);
         return;
       }
 
       setFile(selected);
+      setPreview(URL.createObjectURL(selected));
       setValidationError(null);
-      setExternalError(null);
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        setPreview(dataUrl);
-      };
-      reader.readAsDataURL(selected);
     },
     [validateFile]
   );
@@ -137,33 +128,6 @@ export default function FaceUploadForm({ error }: FaceUploadFormProps) {
       variants={staggerContainer}
       className="w-full max-w-2xl mx-auto"
     >
-      {/* External error from previous attempts */}
-      <AnimatePresence>
-        {externalError && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            role="alert"
-            aria-live="assertive"
-            className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3"
-          >
-            <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-red-700 flex-1">{externalError}</p>
-            <button
-              type="button"
-              onClick={() => setExternalError(null)}
-              className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0"
-              aria-label="Dismiss error"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Upload Card */}
       <motion.div variants={staggerItem}>
         <Card variant="elevated" padding="lg" className="mb-6">
           {/* Drag and drop zone */}
@@ -186,7 +150,7 @@ export default function FaceUploadForm({ error }: FaceUploadFormProps) {
             onClick={() => !hasFile && fileInputRef.current?.click()}
             role="button"
             tabIndex={0}
-            aria-label="Upload image area. Click or drag and drop a photo for face analysis."
+            aria-label="Photo selection area. Click or drag and drop a photo for face analysis."
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -231,6 +195,8 @@ export default function FaceUploadForm({ error }: FaceUploadFormProps) {
             {hasFile && preview && (
               <div className="flex flex-col items-center justify-center w-full h-full p-4">
                 <div className="relative">
+                  {/* The temporary blob URL stays local and bypasses image services. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={preview}
                     alt="Selected photo preview"

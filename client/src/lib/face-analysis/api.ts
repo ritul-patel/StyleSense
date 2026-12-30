@@ -1,12 +1,7 @@
 import { apiFetch } from "@/lib/api";
-import { FACE_ANALYSIS_API_BASE } from "./constants";
-import type { FaceAnalysisResult, FaceAnalysisHistoryItem } from "@/types/face-analysis";
+import type { FaceAnalysisResult, FaceAnalysisHistoryItem, StyleProfile } from "@/types/face-analysis";
 
-export type FaceAnalysisUploadResponse = {
-  success: boolean;
-  analysisId: string | null;
-  data: FaceAnalysisResult;
-};
+const FACE_ANALYSIS_API_BASE = "/api/v1/face-analysis";
 
 export type FaceAnalysisByIdResponse = {
   success: boolean;
@@ -29,29 +24,16 @@ export class FaceAnalysisApiError extends Error {
   }
 }
 
-/**
- * Upload an image for face analysis.
- * Sends a multipart POST to /api/v1/face-analysis/upload.
- * Throws FaceAnalysisApiError with status code on failure.
- */
-export async function uploadFaceAnalysis(file: File, signal?: AbortSignal): Promise<FaceAnalysisUploadResponse> {
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const res = await apiFetch(`${FACE_ANALYSIS_API_BASE}/upload`, {
+export async function saveSummary({ face_shape, length, jaw, spacing }: StyleProfile): Promise<string> {
+  const response = await apiFetch(FACE_ANALYSIS_API_BASE + "/reports", {
     method: "POST",
-    body: formData,
-    signal,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ face_shape, length, jaw, spacing }),
   });
-
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    const message = body?.message || body?.error || `Upload failed: ${res.status}`;
-    const code = body?.error || "UNKNOWN";
-    throw new FaceAnalysisApiError(message, res.status, code);
-  }
-
-  return res.json();
+  if (!response.ok) throw new Error("Save failed");
+  const { analysisId } = await response.json();
+  if (!analysisId) throw new Error("Missing report ID");
+  return analysisId;
 }
 
 /**

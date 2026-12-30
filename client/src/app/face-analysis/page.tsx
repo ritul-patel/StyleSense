@@ -30,17 +30,16 @@ export default function FaceAnalysisPage() {
             {/* Page heading */}
             <motion.div variants={staggerItem} className="text-center mb-6 md:mb-10">
               <Typography variant="overline" className="text-violet-600 mb-2 md:mb-3 inline-block">
-                AI FACE ANALYSIS
+                ON-DEVICE STYLE GUIDE
               </Typography>
               <Typography variant="h1" className="text-[#1b1c1b] mb-3 md:mb-4">
-                AI Face Analysis
+                Face Analysis
               </Typography>
               <Typography variant="body" muted className="max-w-md mx-auto">
-                Upload a clear front-facing photo to get personalized style recommendations
-                based on your facial structure.
+                Choose a front-facing photo for hairstyle, glasses and beard suggestions based on your proportions.
               </Typography>
               <p className="mx-auto mt-4 max-w-md text-sm text-gray-600">
-                Google Gemini processes your photo. StyleSense saves the report, not the portrait.
+                MediaPipe runs in your browser. Your photo stays on this device. Saving a style summary is optional.
               </p>
               <Link className="mt-3 inline-block text-violet-700 underline" href="/face-analysis/history">
                 View my face analysis history

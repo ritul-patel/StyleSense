@@ -1,36 +1,22 @@
--- StyleSense face analysis schema (Supabase/PostgreSQL)
--- Creates the face_analyses table for storing AI face analysis results.
--- Run this in your database before using the /api/v1/face-analysis endpoints.
-
+-- Run before enabling optional Face Analysis history. No portrait or landmarks.
+BEGIN;
 CREATE TABLE IF NOT EXISTS public.face_analyses (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  image_url TEXT,
-  face_shape TEXT,
-  symmetry_score NUMERIC CHECK (symmetry_score >= 0 AND symmetry_score <= 100),
-  golden_ratio_score NUMERIC CHECK (golden_ratio_score >= 0 AND golden_ratio_score <= 100),
-  overall_score NUMERIC NOT NULL CHECK (overall_score >= 0 AND overall_score <= 100),
-  eye_data JSONB,
-  eyebrow_data JSONB,
-  nose_data JSONB,
-  lips_data JSONB,
-  jaw_data JSONB,
-  forehead_data JSONB,
-  hairline_data JSONB,
-  skin_quality JSONB,
-  proportions JSONB,
-  hairstyle_recommendations JSONB,
-  beard_recommendations JSONB,
-  glasses_recommendations JSONB,
-  strengths JSONB,
-  style_suggestions JSONB,
-  ai_summary TEXT,
+  face_shape TEXT NOT NULL,
+  style_profile JSONB NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-ALTER TABLE public.face_analyses
-  ADD COLUMN IF NOT EXISTS confidence numeric CHECK (confidence BETWEEN 0 AND 100),
-  ADD COLUMN IF NOT EXISTS chin_data jsonb;
+-- Keep pre-existing reports intact, but exclude them from the new summary UI.
+ALTER TABLE public.face_analyses ADD COLUMN IF NOT EXISTS style_profile JSONB;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'face_analyses' AND column_name = 'overall_score') THEN
+    ALTER TABLE public.face_analyses ALTER COLUMN overall_score DROP NOT NULL;
+  END IF;
+END $$;
 
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_face_analyses_user_id ON public.face_analyses (user_id);
@@ -45,3 +31,4 @@ DROP POLICY IF EXISTS "Users can view own face analyses" ON public.face_analyses
 CREATE POLICY "Users can view own face analyses"
   ON public.face_analyses FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
+COMMIT;

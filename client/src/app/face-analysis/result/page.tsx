@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import Link from "next/link";
+import { saveSummary } from "@/lib/face-analysis/api";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Navbar from "@/app/components/Navbar";
@@ -12,8 +14,9 @@ import { fadeInUp } from "@/lib/motion";
 
 export default function FaceAnalysisResultPage() {
   const router = useRouter();
-  const { state: { report } } = useFaceSession();
-  const result = report?.data;
+  const { state: { report: result, savedId }, setState } = useFaceSession();
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!result) router.replace("/face-analysis/history");
   }, [router, result]);
@@ -47,9 +50,36 @@ export default function FaceAnalysisResultPage() {
             </Typography>
           </div>
 
-          {/* Report view */}
-          {!report.analysisId && <p role="status">This report could not be saved to your history.</p>}
           <FaceReportView data={result} />
+          <section className="mt-8 max-w-xl text-center text-sm text-gray-600">
+            {savedId ? (
+              <Link href="/face-analysis/history" className="text-violet-700 underline">Summary saved · View history</Link>
+            ) : (
+              <>
+                <p>Save your shape, length, jaw and eye spacing categories to your account. The photo and exact measurements stay on this device.</p>
+                <button
+                  disabled={saving}
+                  className="mt-4 rounded-xl bg-violet-700 px-6 py-3 font-semibold text-white disabled:opacity-60"
+                  onClick={async () => {
+                    setSaving(true);
+                    setFailed(false);
+                    try {
+                      const id = await saveSummary(result);
+                      setState(current => current.report === result ? { ...current, savedId: id } : current);
+                    } catch {
+                      setFailed(true);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  {saving ? "Saving…" : "Save summary"}
+                </button>
+                {failed && <p role="alert" className="mt-2 text-red-700">Couldn’t save. Your results are still available on this page.</p>}
+              </>
+            )}
+            <Link href="/face-analysis" className="mt-5 block text-violet-700 underline">Analyze another photo</Link>
+          </section>
         </motion.div>
       </main>
     </div>

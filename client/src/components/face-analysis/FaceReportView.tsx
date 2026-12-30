@@ -1,73 +1,69 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import { recommendations } from "@/lib/face-analysis/recommendations";
 import type { FaceAnalysisResult } from "@/types/face-analysis";
-import { CoreScoresSection } from "./CoreScoresSection";
-import { FeatureAnalysisSection } from "./FeatureAnalysisSection";
-import { ProportionsSection } from "./ProportionsSection";
-import { RecommendationsSection } from "./RecommendationsSection";
-import { SkinQualitySection } from "./SkinQualitySection";
 
-interface FaceReportViewProps {
-  data: FaceAnalysisResult;
-}
-
-export default function FaceReportView({ data }: FaceReportViewProps) {
+export default function FaceReportView({ data }: { data: FaceAnalysisResult }) {
+  const m = data.measurements;
+  const rows = m && [
+    ["Forehead to chin / cheek width", m.heightRatio],
+    ["Temple width / cheek width", m.templeRatio],
+    ["Jaw width / cheek width", m.jawRatio],
+    ["Inner eye gap / average eye width", m.eyeRatio],
+    ["Mean mirror offset / cheek width", m.mirrorOffset],
+  ] as const;
   return (
-    <motion.div
-      className="w-full max-w-4xl mx-auto flex flex-col gap-8 md:gap-12 px-4 sm:px-6 lg:px-8"
-      variants={staggerContainer}
-      initial="initial"
-      animate="animate"
-    >
-      {/* Core Scores: overall score, face shape, symmetry */}
-      <motion.div variants={staggerItem}>
-        <CoreScoresSection
-          overall_score={data.overall_score}
-          confidence={data.confidence}
-          ai_summary={data.ai_summary}
-          face_shape={data.face_shape}
-          symmetry_score={data.symmetry_score}
-        />
-      </motion.div>
-
-      {/* Feature Analysis: eyes, eyebrows, nose, lips, jaw, chin, forehead, hairline */}
-      <motion.div variants={staggerItem}>
-        <FeatureAnalysisSection
-          eye_data={data.eye_data}
-          eyebrow_data={data.eyebrow_data}
-          nose_data={data.nose_data}
-          lips_data={data.lips_data}
-          jaw_data={data.jaw_data}
-          chin_data={data.chin_data}
-          forehead_data={data.forehead_data}
-          hairline_data={data.hairline_data}
-        />
-      </motion.div>
-
-      {/* Proportions: ratios + golden ratio */}
-      <motion.div variants={staggerItem}>
-        <ProportionsSection proportions={data.proportions} />
-      </motion.div>
-
-      {/* Recommendations: hairstyle, beard, glasses, strengths, style suggestions */}
-      <motion.div variants={staggerItem}>
-        <RecommendationsSection
-          hairstyle_recommendations={data.hairstyle_recommendations}
-          beard_recommendations={data.beard_recommendations}
-          glasses_recommendations={data.glasses_recommendations}
-          strengths={data.strengths}
-          style_suggestions={data.style_suggestions}
-        />
-      </motion.div>
-
-      {/* Skin Quality: conditional — only rendered if skin_quality is non-null */}
-      {data.skin_quality && (
-        <motion.div variants={staggerItem}>
-          <SkinQualitySection skin_quality={data.skin_quality} />
-        </motion.div>
+    <div className="w-full max-w-4xl space-y-6">
+      <section className="rounded-3xl border border-violet-100 bg-violet-50 px-6 py-7 sm:px-9">
+        <p className="text-xs font-semibold uppercase tracking-widest text-violet-700">Estimated outline</p>
+        <h2 className="my-2 text-3xl font-bold">{data.face_shape}</h2>
+        <p className="text-sm leading-relaxed text-gray-700">
+          {data.face_shape === "Mixed" && "This photo falls between shape categories. "}
+          Camera angle, expression and lens distance can change these estimates. Use them as a starting point for styling.
+        </p>
+        <dl className="mt-5 grid gap-4 sm:grid-cols-3 text-sm">
+          {[
+            ["Relative length", data.length],
+            ["Jaw contour", data.jaw],
+            ["Eye gap vs. one eye", data.spacing],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-gray-600">{label}</dt>
+              <dd className="capitalize font-semibold mt-1">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2 className="mb-4 text-xl font-semibold">Styles to try</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {recommendations(data).map(({ title, text }) => (
+            <article key={title} className="rounded-2xl border border-gray-200 bg-white p-5">
+              <h3 className="mb-2 font-semibold text-violet-800">{title}</h3>
+              <p className="text-sm leading-6 text-gray-700">{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      {rows && (
+        <details className="rounded-2xl border border-gray-200 bg-white p-5">
+          <summary className="cursor-pointer font-semibold">How this photo was measured</summary>
+          <p className="mt-3 text-sm text-gray-600">
+            MediaPipe mapped 478 points. We leveled the eye line and compared distances in the image.
+            A ratio of 1.00 means the two distances match.
+          </p>
+          <dl className="my-4 divide-y divide-gray-100">
+            {rows.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4 py-2 text-sm">
+                <dt>{label}</dt>
+                <dd className="font-semibold tabular-nums">{value.toFixed(2)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm text-gray-600">
+            Mirror offset compares five pairs of points around the center line between the eyes.
+            Even a slight turn changes it. These ratios describe this photo and do not rate appearance.
+          </p>
+        </details>
       )}
-    </motion.div>
+    </div>
   );
 }

@@ -1,11 +1,11 @@
-import { createContext, useContext } from "react";
-import type { FaceAnalysisUploadResponse } from "./api";
+import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
+import type { FaceAnalysisResult } from "@/types/face-analysis";
 
 // Scoped to the signed-in user's Face Analysis layout. Never persist files or reports in web storage.
-export type FaceState = { file?: File; report?: FaceAnalysisUploadResponse; error?: string };
+export type FaceState = { file?: File; report?: FaceAnalysisResult; savedId?: string; error?: string };
 export const FaceSession = createContext<{
   state: FaceState;
-  setState: (value: FaceState) => void;
+  setState: Dispatch<SetStateAction<FaceState>>;
 } | null>(null);
 
 export function useFaceSession() {
