@@ -21,6 +21,7 @@ export function HistoryCard({ id, face_shape, created_at, onDeleted }: FaceAnaly
   const formattedTime = new Date(created_at).toLocaleTimeString(undefined, {
     hour: '2-digit',
     minute: '2-digit',
+    second: '2-digit',
   });
 
   return (
@@ -30,7 +31,7 @@ export function HistoryCard({ id, face_shape, created_at, onDeleted }: FaceAnaly
         <Card
           variant="interactive"
           padding="md"
-          className="flex items-center gap-4 sm:gap-6 transition-colors duration-200 group-hover:border-violet-200"
+          className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-6 transition-colors duration-200 group-hover:border-violet-200"
         >
           {/* Details */}
           <div className="flex-1 min-w-0">
@@ -42,7 +43,7 @@ export function HistoryCard({ id, face_shape, created_at, onDeleted }: FaceAnaly
             </p>
           </div>
 
-          <span className="text-violet-700 font-semibold">View summary →</span>
+          <span className="text-sm text-violet-700 font-semibold sm:text-base">View summary →</span>
         </Card>
       </Link>
       <button type="button" disabled={busy}
