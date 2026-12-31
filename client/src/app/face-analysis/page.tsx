@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import Navbar from "@/app/components/Navbar";
@@ -11,6 +12,11 @@ import { useFaceSession } from "@/lib/face-analysis/session";
 
 export default function FaceAnalysisPage() {
   const { state: { error }, setState } = useFaceSession();
+
+  useEffect(() => {
+    // Release a previous portrait when starting over or navigating back.
+    setState(current => current.report || current.file ? {} : current);
+  }, [setState]);
 
   return (
       <div className="bg-[#fcf9f8] text-[#1b1c1b] min-h-screen flex flex-col items-center antialiased">

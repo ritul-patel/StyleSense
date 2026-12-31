@@ -71,3 +71,10 @@ export async function fetchFaceAnalysisById(id: string): Promise<FaceAnalysisByI
 
   return res.json();
 }
+
+export async function deleteFaceSummary(id: string): Promise<void> {
+  const response = await apiFetch(FACE_ANALYSIS_API_BASE + "/" + encodeURIComponent(id), {
+    method: "DELETE",
+  });
+  if (response.status !== 204) throw new Error("Unable to delete this summary. Refresh history and try again.");
+}

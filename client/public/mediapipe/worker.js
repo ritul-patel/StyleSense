@@ -36,10 +36,23 @@ self.onmessage = async ({ data: file }) => {
         : "No face found. Try a clear, well-lit photo facing the camera." });
       return;
     }
-    self.postMessage({
-      width, height, points: result.faceLandmarks[0],
-      pose: result.facialTransformationMatrixes[0]?.data,
+    // Measure both orientations to reduce left/right model bias. Only the
+    // original landmarks are drawn, so the overlay stays aligned to the photo.
+    const flipped = new OffscreenCanvas(width, height);
+    const ctx = flipped.getContext("2d");
+    ctx.setTransform(-1, 0, 0, 1, width, 0);
+    ctx.drawImage(canvas, 0, 0);
+    const mirror = detector.detect(flipped);
+    if (mirror.faceLandmarks.length !== 1) {
+      self.postMessage({ error: "Could not consistently locate one face. Try an evenly lit portrait with both cheeks visible." });
+      return;
+    }
+    const scan = detection => ({
+      width, height,
+      points: detection.faceLandmarks[0].map(({ x, y }) => ({ x, y })),
+      pose: detection.facialTransformationMatrixes[0]?.data,
     });
+    self.postMessage({ original: scan(result), mirror: scan(mirror) });
   } catch {
     self.postMessage({ error: "The local face model could not run. Reload the page or try another browser." });
   } finally {

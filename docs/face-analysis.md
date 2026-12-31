@@ -12,9 +12,11 @@ The repository includes Google's [float16 Face Landmarker model, version 1](http
 
 A dedicated worker processes one portrait using the same-origin model. The worker requires WebAssembly, OffscreenCanvas and createImageBitmap. It checks for multiple faces and returns landmarks to the page in memory. The page terminates the worker on completion, cancellation or timeout. There is no cloud fallback.
 
-The geometry code converts normalized points to pixels, corrects the eye-line tilt and compares widths with cheek width. It checks face size, crop, pose and landmark consistency. Mirror offset measures the mean distance between reflected pairs relative to cheek width. Camera angle and expression affect these measurements.
+The geometry code converts normalized points to pixels, corrects the eye-line tilt and compares widths with cheek width. It checks face size, crop, pose, mouth opening and landmark consistency. The worker detects the original and horizontally mirrored photo independently. We average their ratios, request another photo for large discrepancies and use Mixed when the outline labels disagree. This reduces sensitivity to orientation but cannot correct lens distortion. Mirror offset measures the mean distance between reflected pairs relative to cheek width. Camera angle and expression affect these measurements.
 
 Shape labels and styling suggestions use heuristic bands. A mixed result means that the outline does not fit a single band. The thresholds have not been validated against a labeled population. Before tuning, compare repeated front-facing portraits with consent, tracking retake frequency and how often a label changes across different devices and lighting.
+
+The live report can show the photo, five measurement guides or all 478 points. The component revokes the photo URL on unmount. Opening saved history starts a separate session without the photo or overlay. The hair, glasses and beard examples are locally rendered SVG illustrations based on the summary categories.
 
 ## Optional history
 
@@ -22,6 +24,7 @@ Apply [the schema](../server/sql/face_analyses_schema.sql) to the target databas
 
 - POST /api/v1/face-analysis/reports accepts only face_shape, length, jaw and spacing categories after the user chooses Save summary.
 - GET /api/v1/face-analysis/history lists the user's saved summaries. GET /api/v1/face-analysis/:id returns one profile for that account.
+- DELETE /api/v1/face-analysis/:id removes one summary after confirmation in History. The server requires a valid ID, signed-in ownership and a non-null style profile. Missing and foreign IDs both return 404.
 - Clearing analysis history or deleting the account removes saved summaries.
 
 ## Branch previews

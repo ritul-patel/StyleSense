@@ -11,6 +11,7 @@ import { fetchFaceAnalysisHistory } from "@/lib/face-analysis/api";
 import type { FaceAnalysisHistoryItem } from "@/types/face-analysis";
 
 export default function FaceAnalysisHistoryPage() {
+  const [deleted, setDeleted] = useState(false);
   const [history, setHistory] = useState<FaceAnalysisHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +124,7 @@ export default function FaceAnalysisHistoryPage() {
               </motion.div>
             )}
 
+            {deleted && <p role="status" className="mb-4 text-center text-violet-700">Summary deleted.</p>}
             {/* Empty state */}
             {!loading && !error && history.length === 0 && (
               <motion.div variants={fadeInUp} className="text-center py-12">
@@ -167,6 +169,10 @@ export default function FaceAnalysisHistoryPage() {
                 {history.map((item) => (
                   <HistoryCard
                     key={item.id}
+                    onDeleted={id => {
+                      setHistory(items => items.filter(entry => entry.id !== id));
+                      setDeleted(true);
+                    }}
                     id={item.id}
                     face_shape={item.face_shape}
                     created_at={item.created_at}

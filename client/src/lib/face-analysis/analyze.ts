@@ -1,4 +1,4 @@
-import { measureFace, type Detection } from "./geometry";
+import { compareScans, type Detection } from "./geometry";
 import type { FaceAnalysisResult } from "@/types/face-analysis";
 
 export function analyzePhoto(file: File, signal: AbortSignal): Promise<FaceAnalysisResult> {
@@ -21,11 +21,15 @@ export function analyzePhoto(file: File, signal: AbortSignal): Promise<FaceAnaly
     }
     signal.addEventListener("abort", cancel, { once: true });
     worker.onerror = () => fail("Could not start local analysis. Try updating your browser.");
-    worker.onmessage = ({ data }: MessageEvent<Detection | { error: string }>) => {
+    worker.onmessage = ({ data }: MessageEvent<{ original: Detection; mirror: Detection } | { error: string }>) => {
       cleanUp();
       try {
         if ("error" in data) throw new Error(data.error);
-        resolve(measureFace(data));
+        const { points, width, height } = data.original;
+        resolve({
+          ...compareScans(data.original, data.mirror),
+          overlay: { photo: file, points, width, height },
+        });
       } catch (error) {
         reject(error);
       }

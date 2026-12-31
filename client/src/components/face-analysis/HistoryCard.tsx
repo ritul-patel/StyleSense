@@ -1,12 +1,17 @@
 'use client';
 
+import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { deleteFaceSummary } from '@/lib/face-analysis/api';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { staggerItem } from '@/lib/motion';
 import type { FaceAnalysisHistoryItem } from '@/types/face-analysis';
 
-export function HistoryCard({ id, face_shape, created_at }: FaceAnalysisHistoryItem) {
+export function HistoryCard({ id, face_shape, created_at, onDeleted }: FaceAnalysisHistoryItem & { onDeleted: (id: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const formattedDate = new Date(created_at).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
@@ -20,7 +25,8 @@ export function HistoryCard({ id, face_shape, created_at }: FaceAnalysisHistoryI
 
   return (
     <motion.div variants={staggerItem}>
-      <Link href={`/face-analysis/result/${id}`} className="block group">
+      <div className="flex items-center gap-2">
+      <Link href={`/face-analysis/result/${id}`} className="block group min-w-0 flex-1">
         <Card
           variant="interactive"
           padding="md"
@@ -39,6 +45,25 @@ export function HistoryCard({ id, face_shape, created_at }: FaceAnalysisHistoryI
           <span className="text-violet-700 font-semibold">View summary →</span>
         </Card>
       </Link>
+      <button type="button" disabled={busy}
+        aria-label={"Delete " + face_shape + " summary from " + formattedDate + " " + formattedTime}
+        className="rounded-xl p-3 text-red-700 hover:bg-red-50 disabled:opacity-50"
+        onClick={async () => {
+          if (!window.confirm("Permanently delete the " + face_shape + " summary from " + formattedDate + " at " + formattedTime + "? This cannot be undone.")) return;
+          setBusy(true);
+          setFailed(false);
+          try {
+            await deleteFaceSummary(id);
+            onDeleted(id);
+          } catch {
+            setFailed(true);
+            setBusy(false);
+          }
+        }}>
+        <Trash2 size={19} aria-hidden="true" />
+      </button>
+      </div>
+      {failed && <p role="alert" className="text-red-700 text-sm">Couldn’t delete this summary. Refresh history and try again.</p>}
     </motion.div>
   );
 }

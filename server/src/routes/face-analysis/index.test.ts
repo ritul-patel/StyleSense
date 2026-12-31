@@ -62,3 +62,18 @@ test("reads are private and scoped by report and owner", async () => {
   (query as jest.Mock).mockResolvedValueOnce({ rows: [] });
   expect((await fetch(url + "/" + id, { headers })).status).toBe(404);
 });
+
+test("delete requires a session and a valid report ID", async () => {
+  expect((await fetch(url + "/" + id, { method: "DELETE" })).status).toBe(401);
+  expect((await fetch(url + "/bad-id", { method: "DELETE", headers })).status).toBe(404);
+  expect(query).not.toHaveBeenCalled();
+});
+
+test("delete scopes a single summary to its owner and hides missing or foreign IDs", async () => {
+  (query as jest.Mock).mockResolvedValueOnce({ rowCount: 1 }).mockResolvedValueOnce({ rowCount: 0 });
+  const remove = () => fetch(url + "/" + id, { method: "DELETE", headers });
+  expect((await remove()).status).toBe(204);
+  expect(query).toHaveBeenCalledWith(
+    expect.stringContaining("WHERE id = $1 AND user_id = $2 AND style_profile IS NOT NULL"), [id, "owner"]);
+  expect((await remove()).status).toBe(404);
+});

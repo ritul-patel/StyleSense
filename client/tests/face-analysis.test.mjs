@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { measureFace } from "../src/lib/face-analysis/geometry.ts";
+import { measureFace, compareScans } from "../src/lib/face-analysis/geometry.ts";
 import { recommendations } from "../src/lib/face-analysis/recommendations.ts";
 
 function portrait(width = 800, height = 600, roll = 0) {
@@ -67,4 +67,30 @@ test("advice adapts to measured traits and works without the raw measurements", 
     ["length", "elongated", 1], ["jaw", "broad", 2]]) {
     assert.notEqual(tips[index].text, recommendations({ ...profile, [key]: value })[index].text);
   }
+});
+
+test("mirrored pair is order-independent and avoids unstable labels", () => {
+  const a = portrait(), b = portrait();
+  b.points[397].x += 6 / b.width;
+  const result = compareScans(a, b);
+  assert.deepEqual(result, compareScans(b, a));
+  assert.equal(result.face_shape, "Mixed");
+  assert.ok(Math.abs(result.measurements.jawRatio - 0.795) < 1e-8);
+  b.points[397].x += 10 / b.width;
+  assert.throws(() => compareScans(a, b), /varied/);
+});
+
+test("rejects open mouths and strong pose even if one scan passes", () => {
+  const open = portrait(), tilted = portrait();
+  open.points[14].y += 20 / open.height;
+  tilted.pose[10] = Math.cos(18 * Math.PI / 180);
+  assert.throws(() => compareScans(portrait(), open), /jaw/);
+  assert.throws(() => compareScans(tilted, portrait()), /upright/);
+});
+
+test("every supported outline has a distinct illustrated haircut", () => {
+  const hair = ["Oval","Round","Oblong","Square","Heart","Diamond","Mixed"].map(face_shape =>
+    recommendations({ ...measureFace(portrait()), face_shape })[0].example);
+  assert.equal(new Set(hair).size, 7);
+  assert.ok(hair.every(Boolean));
 });

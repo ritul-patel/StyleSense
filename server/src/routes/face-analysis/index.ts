@@ -58,4 +58,19 @@ router.get("/:id", async (req: AuthenticatedRequest, res) => {
   res.status(404).json({ message: "Summary not found." });
 });
 
+router.delete("/:id", async (req: AuthenticatedRequest, res) => {
+  const id = z.uuid().safeParse(req.params.id);
+  if (id.success) {
+    const result = await db.query(
+      "DELETE FROM public.face_analyses WHERE id = $1 AND user_id = $2 AND style_profile IS NOT NULL",
+      [id.data, req.user!.id]
+    );
+    if (result.rowCount === 1) {
+      res.status(204).end();
+      return;
+    }
+  }
+  res.status(404).json({ message: "Summary not found." });
+});
+
 export default router;

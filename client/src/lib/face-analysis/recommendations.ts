@@ -9,6 +9,10 @@ const hair = {
   Diamond: "Try curtain bangs or a side fringe with volume near the temples to frame prominent cheekbones.",
   Mixed: "Start with a change of part. Compare a center part and a side sweep in the same light before choosing a cut.",
 };
+const cuts = {
+  Oval: "Side-parted layers", Round: "Textured quiff", Oblong: "Soft fringe",
+  Square: "Side-swept waves", Heart: "Chin-length bob", Diamond: "Curtain fringe", Mixed: "Soft side part",
+};
 const frames = {
   compact: "Try shallow rectangular frames with a defined brow line to add angles without covering the cheeks.",
   medium: "Start with frames about as wide as your cheekbones. Try round lenses for softer lines or rectangles for definition.",
@@ -28,9 +32,16 @@ export function recommendations({ face_shape, length, jaw, spacing }: StyleProfi
       : jaw === "broad"
         ? "Try shorter sides and a rounded chin line to contrast with the wider jaw."
         : "Try even stubble with a clean neckline to follow the natural jaw contour.";
+  const frameStyle = length === "compact" ? "Slim rectangles" :
+    length === "elongated" ? "Deep square frames" : jaw === "broad" ? "Round frames" : "Soft rectangles";
+  const beardStyle = length === "elongated" ? "Short rounded beard" :
+    jaw === "tapered" ? "Short boxed beard" : jaw === "broad" ? "Rounded chin" : "Even stubble";
+  const hairTip = length === "elongated" ? "Keep lift low at the crown to avoid adding length." :
+    jaw === "broad" ? "For a softer outline, keep the ends away from the jaw corners." :
+    length === "compact" ? "Keep the sides close if you want more height." : "Check where the ends fall when your hair is dry.";
   return [
-    { title: "Hair", text: hair[face_shape] },
-    { title: "Glasses", text: frames[length] + " " + bridge[spacing] },
-    { title: "If you wear a beard", text: beard },
-  ];
+    { kind: "hair", title: "Hair", example: cuts[face_shape], text: hair[face_shape] + " " + hairTip },
+    { kind: "frames", example: frameStyle, title: "Glasses", text: frames[length] + " " + bridge[spacing] },
+    { kind: "beard", example: beardStyle, title: "If you wear a beard", text: beard },
+  ] as const;
 }

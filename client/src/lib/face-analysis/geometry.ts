@@ -1,6 +1,6 @@
 import type { FaceAnalysisResult, StyleProfile } from "../../types/face-analysis";
 
-type Point = { x: number; y: number };
+export type Point = { x: number; y: number };
 export type Detection = {
   points: Point[];
   width: number;
@@ -20,7 +20,7 @@ function outline(h: number, jaw: number, temple: number): StyleProfile["face_sha
   return "Mixed";
 }
 
-export function measureFace({ points, width, height, pose }: Detection): FaceAnalysisResult {
+export function measureFace({ points, width, height, pose }: Detection) {
   const retry = "Try an upright, front-facing photo with a relaxed expression and both cheeks visible.";
   if (points.length !== 478 || ![width, height].every(n => Number.isFinite(n) && n > 0)
     || !points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) {
@@ -31,11 +31,12 @@ export function measureFace({ points, width, height, pose }: Detection): FaceAna
   }
   // The rotation matrix includes the face's forward axis. Its z component
   // decreases as the face turns away in yaw or pitch, independent of roll.
-  if (pose?.length !== 16 || !Number.isFinite(pose[10]) || pose[10] < Math.cos(20 * Math.PI / 180)) {
+  if (pose?.length !== 16 || !Number.isFinite(pose[10]) || pose[10] > 1.001 || pose[10] < Math.cos(16 * Math.PI / 180)) {
     throw new Error(retry);
   }
   const pixels = points.map(p => ({ x: p.x * width, y: p.y * height }));
   const a = pixels[33], b = pixels[263];
+  if (Math.hypot(b.y - a.y, b.x - a.x) < 30) throw new Error(retry);
   const roll = Math.atan2(b.y - a.y, b.x - a.x);
   if (Math.abs(roll) > Math.PI / 8) throw new Error(retry);
   const c = Math.cos(roll), s = Math.sin(roll);
@@ -61,11 +62,43 @@ export function measureFace({ points, width, height, pose }: Detection): FaceAna
   const mirrorOffset = pairs.reduce((sum, [l, r]) =>
     sum + Math.hypot(p[l].x + p[r].x, p[l].y - p[r].y), 0) / pairs.length / cheeks;
 
+  // A wide open mouth moves the chin and inflates the height estimate.
+  if (Math.abs(p[14].y - p[13].y) > cheeks * 0.075) {
+    throw new Error("Relax your jaw and gently close your lips for a more consistent outline.");
+  }
+  return classify({ heightRatio: h, jawRatio: jaw, templeRatio: temple, eyeRatio: gap, mirrorOffset });
+}
+
+type Ratios = NonNullable<FaceAnalysisResult["measurements"]>;
+
+function classify(measurements: Ratios) {
+  const { heightRatio: h, jawRatio: jaw, templeRatio: temple, eyeRatio: gap } = measurements;
   return {
     face_shape: outline(h, jaw, temple),
     length: h < 1.13 ? "compact" : h > 1.25 ? "elongated" : "medium",
     jaw: jaw <= 0.75 ? "tapered" : jaw >= 0.82 ? "broad" : "moderate",
     spacing: gap < 0.9 ? "narrower" : gap > 1.1 ? "wider" : "similar",
-    measurements: { heightRatio: h, jawRatio: jaw, templeRatio: temple, eyeRatio: gap, mirrorOffset },
-  };
+    measurements,
+  } satisfies FaceAnalysisResult;
+}
+
+// Compare scale-independent measurements, never average the mirrored coordinates.
+export function compareScans(original: Detection, mirror: Detection): FaceAnalysisResult {
+  const first = measureFace(original);
+  const second = measureFace(mirror);
+  const mean = { ...first.measurements };
+  for (const key of Object.keys(mean) as (keyof Ratios)[]) {
+    const a = first.measurements[key], b = second.measurements[key];
+    const tolerance = key === "eyeRatio" ? 0.18 : 0.06;
+    if (Math.abs(a - b) > tolerance) {
+      throw new Error("The two measurements varied too much. Try brighter light and face the camera straight on.");
+    }
+    mean[key] = (a + b) / 2;
+  }
+  const result: FaceAnalysisResult = classify(mean);
+  if (first.face_shape !== second.face_shape) result.face_shape = "Mixed";
+  if (first.jaw !== second.jaw) result.jaw = "moderate";
+  if (first.length !== second.length) result.length = "medium";
+  if (first.spacing !== second.spacing) result.spacing = "similar";
+  return result;
 }

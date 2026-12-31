@@ -78,7 +78,7 @@ export default function FaceAnalysisResultPage() {
                 {failed && <p role="alert" className="mt-2 text-red-700">Couldn’t save. Your results are still available on this page.</p>}
               </>
             )}
-            <Link href="/face-analysis" className="mt-5 block text-violet-700 underline">Analyze another photo</Link>
+            <Link href="/face-analysis" replace className="mt-5 block text-violet-700 underline">Analyze another photo</Link>
           </section>
         </motion.div>
       </main>

@@ -7,6 +7,7 @@ export type StyleProfile = {
 
 export type FaceAnalysisResult = StyleProfile & {
   // Only available during the local session.
+  overlay?: { photo: File; points: { x: number; y: number }[]; width: number; height: number };
   measurements?: {
     heightRatio: number;
     jawRatio: number;
