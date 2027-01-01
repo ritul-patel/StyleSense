@@ -1,38 +1,21 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { getBatch } from "./blog/data";
+import { site } from "./seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://stylesense.co.in";
-
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-  ];
+// Resolve published posts at request time, including posts published after the build.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
+  const paths = new Set(["/", "/about", "/contact", "/privacy", "/terms", "/blog"]);
+  // The API caps each page at 50. updated_at also changes on views, so omit lastmod.
+  let loaded = 0;
+  for (let page = 1; ; page++) {
+    const batch = await getBatch(page);
+    if (!batch) break;
+    const { posts, total } = batch;
+    loaded += posts.length;
+    for (const post of posts) paths.add("/blog/" + encodeURIComponent(post.slug));
+    if (loaded >= total || !posts.length) break;
+  }
+  return Array.from(paths, path => ({ url: site + path }));
 }

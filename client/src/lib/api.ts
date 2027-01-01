@@ -20,17 +20,8 @@ export type AnalysisByIdResponse = {
 
 // ─── URL ──────────────────────────────────────────────────────────────────────
 
-function normalizeBaseUrl(value?: string): string {
-  const fallback = "https://api.stylesens.in";
-  const raw = (value || fallback).trim().replace(/\/api(?:\/v\d+)?\/?$/i, "");
-  try {
-    return new URL(raw).toString().replace(/\/$/, "");
-  } catch {
-    return fallback;
-  }
-}
-
-export const API_BASE_URL = normalizeBaseUrl(process.env.NEXT_PUBLIC_API_URL);
+import { API_BASE_URL } from "./api-base";
+export { API_BASE_URL };
 
 // ─── Auth helpers ─────────────────────────────────────────────────────────────
 
@@ -70,6 +61,10 @@ export async function getAuthHeaders(input?: HeadersInit): Promise<Headers> {
 // Automatically attaches the auth header and resolves relative paths.
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = await getAuthHeaders(init.headers);
+  // The API uses bearer tokens. Never forward preview cookies to the backend.
+  if (process.env.NEXT_PUBLIC_PREVIEW_PROXY === "1" && path.startsWith("/api/v1/")) {
+    return fetch(path, { ...init, headers, credentials: "omit" });
+  }
   const target = /^https?:\/\//i.test(path) ? path : `${API_BASE_URL}${path}`;
   return fetch(target, { ...init, headers });
 }

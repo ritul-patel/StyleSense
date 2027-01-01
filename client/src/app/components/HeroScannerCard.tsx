@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";import { AppIcon } from "@/components/ui/AppIcon";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";import { AppIcon } from "@/components/ui/AppIcon";
 
 
 type AvatarData = {
   src: string;
   season: string;
   undertone: string;
-  confidence: number;
   matches: { color: string; name: string }[];
   avoids: { color: string; name: string }[];
 };
@@ -17,7 +17,6 @@ const AVATARS: AvatarData[] = [
     src: "/home/Light Spring (female).jpg",
     season: "Light Spring",
     undertone: "Warm & Clear",
-    confidence: 94,
     matches: [
       { color: "#f7d08a", name: "Peach" },
       { color: "#a5d8d3", name: "Aqua" },
@@ -36,7 +35,6 @@ const AVATARS: AvatarData[] = [
     src: "/home/Cool Summer (male).jpg",
     season: "Cool Summer",
     undertone: "Cool & Muted",
-    confidence: 91,
     matches: [
       { color: "#7b9acc", name: "Slate Blue" },
       { color: "#b5c6e0", name: "Powder Blue" },
@@ -55,7 +53,6 @@ const AVATARS: AvatarData[] = [
     src: "/home/Deep Autumn (female).jpg",
     season: "Deep Autumn",
     undertone: "Warm & Rich",
-    confidence: 97,
     matches: [
       { color: "#b85d19", name: "Burnt Sienna" },
       { color: "#4a5d23", name: "Forest Olive" },
@@ -74,7 +71,6 @@ const AVATARS: AvatarData[] = [
     src: "/home/Warm Autumn (male).jpg",
     season: "Warm Autumn",
     undertone: "Warm & Muted",
-    confidence: 93,
     matches: [
       { color: "#a67c00", name: "Bronze" },
       { color: "#bf4342", name: "Rust" },
@@ -93,7 +89,6 @@ const AVATARS: AvatarData[] = [
     src: "/home/Clear Winter (female).jpg",
     season: "Clear Winter",
     undertone: "Cool & Contrast",
-    confidence: 98,
     matches: [
       { color: "#d90429", name: "True Red" },
       { color: "#023e8a", name: "Sapphire" },
@@ -112,7 +107,6 @@ const AVATARS: AvatarData[] = [
     src: "/home/Deep Winter (male) .jpg",
     season: "Deep Winter",
     undertone: "Cool & Deep",
-    confidence: 95,
     matches: [
       { color: "#03045e", name: "Deep Navy" },
       { color: "#4a0e4e", name: "Plum" },
@@ -133,7 +127,7 @@ const SCAN_DURATION = 1500;
 const CYCLE_INTERVAL = 4000;
 
 export default function HeroScannerCard() {
-  const [currentIndex, setCurrentIndex] = useState(2);
+  const [, setCurrentIndex] = useState(2);
   const [data, setData] = useState<AvatarData>(AVATARS[2]);
   const [isScanning, setIsScanning] = useState(false);
   const [contentVisible, setContentVisible] = useState(true);
@@ -277,7 +271,7 @@ gl_FragColor = vec4(color, 0.8 * u_is_scanning); }`;
           className="text-sm font-bold text-green-600 flex items-center gap-1 transition-opacity duration-500"
           style={{ opacity: contentVisible ? 1 : 0 }}
         >
-          {data.confidence}% Confidence
+          Sample result
           <AppIcon name="check_circle" size={18} />
         </div>
       </div>
@@ -286,14 +280,14 @@ gl_FragColor = vec4(color, 0.8 * u_is_scanning); }`;
       <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
         {/* Avatar box */}
         <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg bg-white">
-          <img
+          <Image width={176} height={176} unoptimized
             ref={img1Ref}
             alt="Avatar"
             className="absolute inset-0 w-full h-full object-cover object-top"
             style={{ transition: "opacity 0.5s", opacity: 1 }}
             src={AVATARS[2].src}
           />
-          <img
+          <Image width={176} height={176} unoptimized
             ref={img2Ref}
             alt="Avatar"
             className="absolute inset-0 w-full h-full object-cover object-top"

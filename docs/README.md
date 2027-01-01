@@ -14,6 +14,7 @@ This directory contains technical documentation for developers working on StyleS
 | [backend.md](backend.md) | Backend structure, middleware stack, route modules, engine design |
 | [database.md](database.md) | Database schema, migrations, query patterns |
 | [auth.md](auth.md) | Authentication flow, JWT handling, Supabase Auth setup |
+| [face-analysis.md](face-analysis.md) | Browser processing, optional summaries and verification |
 | [ai-pipeline.md](ai-pipeline.md) | Gemini integration, image pipeline, metadata generation |
 | [deployment.md](deployment.md) | Deployment guide for Vercel (client) and Railway/Render (server) |
 | [environment.md](environment.md) | All environment variables with descriptions |

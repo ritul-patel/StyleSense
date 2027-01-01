@@ -20,6 +20,7 @@ import feedbackRouter from './routes/feedback';
 import savedOutfitsRouter from './routes/savedOutfits';
 import blogRouter from './routes/blog';
 import adminBlogRouter from './routes/adminBlog';
+import faceAnalysisRouter from './routes/face-analysis';
 import { logger } from './middleware/logger';
 import { errorHandler } from './middleware/errorHandler';
 
@@ -87,6 +88,7 @@ app.use("/api/v1/feedback", feedbackRouter);
 app.use("/api/v1/saved-outfits", savedOutfitsRouter);
 app.use("/api/v1/blog", blogRouter);
 app.use("/api/v1/admin/blog", adminBlogRouter);
+app.use("/api/v1/face-analysis", faceAnalysisRouter);
 
 // Sentry error handler - must be before custom errorHandler
 if (isSentryEnabled) {

@@ -20,6 +20,7 @@ type Product = LegacyProduct;
 
 const CATEGORY_MAP: Record<string, string> = { tshirt: "T-Shirts", polo: "Polo", shirt: "Shirts", jeans: "Jeans", sneakers: "Sneakers" };
 const CLOSET_CATEGORIES = ["T-Shirt", "Shirt", "Polo", "Jeans", "Pants", "Jacket", "Sneakers", "Other"];
+const itemCount = (count: number) => count + (count === 1 ? " item" : " items");
 const TABS = ["Recommended", "Wishlist", "My Closet", "Collections", "Outfit Builder", "All Products"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -192,7 +193,7 @@ function OutfitBuilderPanel({ onSave }: { onSave: (outfit: Omit<OutfitBuild, "id
         <input type="text" placeholder="Outfit name (e.g. Weekend Casual)" value={outfitName} onChange={(e) => setOutfitName(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-[#c4c5d7] dark:border-[#333] bg-transparent text-sm mb-4 focus:outline-none focus:border-[#002b92]" />
         <button onClick={() => { if (canSave) { onSave({ name: outfitName.trim(), productIds: [...selected], closetItemIds: [...selectedCloset] }); setSelected(new Set()); setSelectedCloset(new Set()); setOutfitName(""); } }} disabled={!canSave}
           className="px-6 py-3 rounded-xl text-white text-sm font-bold disabled:opacity-40 transition-transform hover:scale-[1.02]" style={{ background: "linear-gradient(135deg, #003ec7, #002b92)" }}>
-          Save Outfit ({selected.size + selectedCloset.size} items)
+          Save Outfit ({itemCount(selected.size + selectedCloset.size)})
         </button>
       </div>
 
@@ -359,7 +360,7 @@ function WardrobePageContent() {
             <p className="text-[#434654] dark:text-[#a0a0b8] text-sm max-w-md">Save products, build outfits, and get AI-matched recommendations.</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-semibold text-[#747686]">{items.length + closetItems.length} items</span>
+            <span className="text-sm font-semibold text-[#747686]">{itemCount(items.length + closetItems.length)}</span>
             <Link href="/discover" className="px-5 py-2.5 rounded-full text-white text-xs font-bold uppercase tracking-wider hover:scale-[1.02] transition-transform" style={{ background: "linear-gradient(135deg, #003ec7, #002b92)" }}>+ Discover</Link>
           </div>
         </header>
@@ -367,7 +368,7 @@ function WardrobePageContent() {
         {/* Tabs */}
         <div className="flex gap-1 mb-8 overflow-x-auto pb-2 no-scrollbar">
           {TABS.map((tab) => (
-            <button key={tab} onClick={() => { setActiveTab(tab); setSelectedCategory(null); }}
+            <button key={tab} aria-label={tab} aria-pressed={activeTab === tab} onClick={() => { setActiveTab(tab); setSelectedCategory(null); }}
               className={`px-4 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === tab ? "bg-[#1b1c1b] dark:bg-white text-white dark:text-[#1b1c1b] shadow-md" : "bg-[#f0edec] dark:bg-[#202020] text-[#434654] dark:text-[#a0a0b8] hover:bg-[#e4e2e1]"}`}>
               {tab}
               {tab === "Wishlist" && wishlistProducts.length > 0 && <span className="ml-1 bg-[#e11d48] text-white text-[9px] px-1.5 py-0.5 rounded-full">{wishlistProducts.length}</span>}
@@ -395,7 +396,7 @@ function WardrobePageContent() {
         {activeTab === "My Closet" && (
           <div>
             <div className="flex justify-between items-center mb-6">
-              <p className="text-sm text-[#747686]">{closetItems.length} items</p>
+              <p className="text-sm text-[#747686]">{itemCount(closetItems.length)}</p>
               <button onClick={() => setShowUpload(true)} className="px-5 py-2.5 rounded-full text-white text-xs font-bold uppercase tracking-wider hover:scale-[1.02] transition-transform" style={{ background: "linear-gradient(135deg, #003ec7, #002b92)" }}>
                 <AppIcon name="add_a_photo" size={14} className="mr-1 align-middle" />Upload
               </button>
@@ -450,7 +451,7 @@ function WardrobePageContent() {
                         <h4 className="font-bold text-sm">{o.name}</h4>
                         <button onClick={() => removeOutfit(o.id)} className="text-[#747686] hover:text-red-500 transition-colors"><AppIcon name="delete" size={18} /></button>
                       </div>
-                      <p className="text-[10px] text-[#747686] uppercase tracking-wider">{o.productIds.length + o.closetItemIds.length} items</p>
+                      <p className="text-[10px] text-[#747686] uppercase tracking-wider">{itemCount(o.productIds.length + o.closetItemIds.length)}</p>
                       <div className="flex gap-1 mt-2 overflow-hidden">
                         {o.productIds.slice(0, 4).map((pid) => {
                           const p = allProducts.find((x) => x.id === pid);

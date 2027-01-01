@@ -134,6 +134,11 @@ router.post("/delete", async (req: AuthenticatedRequest, res: Response) => {
 
     // Delete analysis history and all wardrobe data in the same transaction.
     await client.query(`DELETE FROM analyses WHERE user_id = $1`, [userId]);
+    // Keep history deletion working during rollout, before the optional table exists.
+    const faceTable = await client.query("SELECT to_regclass('public.face_analyses') AS name", []);
+    if (faceTable.rows[0]?.name) {
+      await client.query("DELETE FROM public.face_analyses WHERE user_id = $1", [userId]);
+    }
     await client.query(`DELETE FROM wardrobe_items WHERE user_id = $1`, [userId]);
     await client.query(`DELETE FROM closet_items WHERE user_id = $1`, [userId]);
     await client.query(`DELETE FROM outfit_builds WHERE user_id = $1`, [userId]);
@@ -169,6 +174,11 @@ router.delete("/history", async (req: AuthenticatedRequest, res: Response) => {
     }
 
     await db.query(`DELETE FROM analyses WHERE user_id = $1`, [userId]);
+    // Keep history deletion working during rollout, before the optional table exists.
+    const faceTable = await db.query("SELECT to_regclass('public.face_analyses') AS name", []);
+    if (faceTable.rows[0]?.name) {
+      await db.query("DELETE FROM public.face_analyses WHERE user_id = $1", [userId]);
+    }
     return res.json({ success: true });
   } catch (err: any) {
     console.error("[profile] DELETE /history error:", err.message);

@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
-import Link from "next/link";import { AppIcon } from "@/components/ui/AppIcon";
+import { publicMetadata } from "../seo";
+import Link from "next/link";
+import Image from "next/image";import { AppIcon } from "@/components/ui/AppIcon";
 
 
-export const metadata: Metadata = {
-  title: "About StyleSense",
-  description: "StyleSense is an AI-powered personal styling platform helping people discover colors, outfits, and clothing that suit them.",
-  alternates: { canonical: "https://stylesense.co.in/about" },
-  openGraph: { title: "About StyleSense", description: "An AI-powered personal styling platform.", url: "https://stylesense.co.in/about" },
-};
+export const metadata = publicMetadata(
+  "/about",
+  "About",
+  "StyleSense is an AI-powered personal styling platform helping people discover colors, outfits, and clothing that suit them.",
+);
 
 export default function AboutPage() {
   return (
@@ -15,7 +15,7 @@ export default function AboutPage() {
       <nav className="fixed top-0 w-full z-50 bg-[#fcf9f8]/80 backdrop-blur-xl border-b border-black/5">
         <div className="flex justify-between items-center px-6 md:px-[6%] py-4 max-w-[1440px] mx-auto">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
+            <Image width={32} height={32} src="/logo.png" alt="StyleSense" className="w-8 h-8 object-contain" />
             <span className="text-xl font-bold tracking-tight text-[#1b1c1b]" style={{ fontFamily: "Manrope, sans-serif" }}>StyleSense</span>
           </Link>
           <div className="hidden md:flex items-center gap-6 text-sm text-[#747686]">
